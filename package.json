@@ -5,5 +5,6 @@
   "scripts": {
     "build": "bash scripts/build.sh",
     "validate": "node scripts/validate-artifact.mjs"
-  }
+  },
+  "version": "1.1.1"
 }
