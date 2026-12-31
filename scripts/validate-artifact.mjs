@@ -23,3 +23,21 @@ assert.equal(
 );
 
 console.log("Artifact is valid ESM and exports default.fetch");
+
+const page = await readFile(resolve(projectRoot, "index.html"), "utf8");
+const response = await workerModule.default.fetch(new Request("https://example.test/"), {});
+assert.equal(response.status, 200);
+assert.equal(await response.text(), page, "Worker and static page must match");
+assert.doesNotMatch(page, /가맹|프랜차이즈|인테리어|창업|franchise|동탄점|평택안중점|store-dongtan|store-anjung/i);
+for (const [, id] of page.matchAll(/href="#([^"]+)"/g)) {
+  assert.ok(page.includes('id="' + id + '"'), "Missing anchor: " + id);
+}
+for (const path of new Set(page.match(/assets\/[\w./-]+\.(?:png|jpg|mp4)/g))) {
+  await readFile(resolve(projectRoot, "dist", path));
+}
+for (const route of ["/robots.txt", "/sitemap.xml", "/googleebc0f5d36b894d95.html", "/naver2b4a163f08b9b6cbda776794ee7eec92.html"]) {
+  const res = await workerModule.default.fetch(new Request("https://example.test" + route), {});
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), await readFile(resolve(projectRoot, route.slice(1)), "utf8"));
+}
+console.log("Static page, worker, links, verification files and assets are valid");
